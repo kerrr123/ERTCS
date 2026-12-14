@@ -252,7 +252,7 @@
         setText(els.imuSub, '5 Hz · 软件 I2C PA4/PA5 · 延迟 ' + fmtAge(imuPack.age));
       }
       ['Qw', 'Qx', 'Qy', 'Qz'].forEach(function (suffix) {
-        const key = 'q' + suffix.toLowerCase();
+        const key = suffix.toLowerCase();
         const value = imu[key];
         setText($('imu' + suffix), value === null || value === undefined ? '--' : Number(value).toFixed(4));
       });
