@@ -1,4 +1,4 @@
-﻿# ERTCS V3（ERTCS-V3-MQTT）
+# ERTCS V3（ERTCS-V3-MQTT）
 
 V3 在 V2 的基础上把「ESP8266 + TCP 4999 + Flask HTTP 轮询」改成「ESP8266 + MQTT Broker + SSE 推送」，
 并新增 LM393 模块的双引脚电阻式土壤湿度传感器。V3 固件目录自包含（Libraries / USER / Project），
@@ -32,7 +32,7 @@ Broker 由此维护设备在线状态。
 | 模块 | 文件 | 改动 |
 |---|---|---|
 | MQTT 客户端 | `USER/SRC/user_mqtt.c`、`USER/INC/user_mqtt.h`（新增） | 手写最小 MQTT 3.1.1：CONNECT/CONNACK、SUBSCRIBE/SUBACK、PUBLISH(含解析)、PINGREQ/PINGRESP、LWT；20 s 心跳，超时断开重连 |
-| ESP8266 传输 | `USER/SRC/user_esp8266.c`、`USER/INC/user_esp8266.h` | 目标从 `YOUR_SERVER_IP:4999` 改为 `MQTT_BROKER_HOST:1883`；`+IPD` 改为 1024 字节环形缓冲供 MQTT 解析；AT 日志默认关闭（二进制流量）；增加 `ESP8266_SendRaw/GetNetBytes/CloseLink` |
+| ESP8266 传输 | `USER/SRC/user_esp8266.c`、`USER/INC/user_esp8266.h` | 目标从 V2 的 TCP 服务改为 `MQTT_BROKER_HOST:1883`；`+IPD` 改为 1024 字节环形缓冲供 MQTT 解析；AT 日志默认关闭（二进制流量）；增加 `ESP8266_SendRaw/GetNetBytes/CloseLink` |
 | 本地串口 | `USER/SRC/user_usart.c` | `USART1_SendByte` 不再直接镜像到 TCP；改为捕获以 `{` 开头的完整 JSON 行进入 MQTT 遥测队列（`MQTT_TelemetryByte`），`JS0/JS1` 仍只影响本地打印 |
 | 土壤湿度 | `USER/SRC/user_soil.c`、`USER/INC/user_soil.h`（新增） | LM393 AO 接 PA6（ADC1_IN6），DO 接 PB1（上拉输入）；每秒采样并上报 `soil` JSON |
 | ADC | `USER/SRC/user_adc.c`、`USER/INC/user_adc.h` | 新增 `ADC_ReadChannel()`：按需临时切换通道采样（8 点平均），期间暂停 EOC 中断，采样后恢复 PB0 连续采样 |
@@ -133,13 +133,13 @@ V3 与 linux_MQTT 的线上报文保持一行 JSON 的语义，只是把「一�
 RVMDK/V3/Project/Pro/ERTCS.uvprojx
 ```
 
-命令行构建（本机已验证）：
+命令行构建（已验证）：
 
 ```powershell
 & '<Keil安装目录>\UV4\UV4.exe' -b 'RVMDK\V3\Project\Pro\ERTCS.uvprojx' -o 'RVMDK\V3\Project\Pro\build_v3.log' -j0
 ```
 
-实测结果（ARMCC V5.06 update 6）：
+构建结果（ARMCC V5.06 update 6）：
 
 ```text
 Program Size: Code=25614 RO-data=2994 RW-data=120 ZI-data=7640

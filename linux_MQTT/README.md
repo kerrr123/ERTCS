@@ -1,4 +1,4 @@
-﻿# ERTCS Linux MQTT 云服务
+# ERTCS Linux MQTT 云服务
 
 V3 将 V2 的「STM32 → ESP8266 → TCP 4999 → Flask HTTP 5050（网页轮询）」改为：
 
@@ -35,8 +35,8 @@ linux_MQTT/
 ├─ run.py              启动入口（先启动 MQTT bridge 再起 Flask）
 ├─ sim_device.py       设备模拟器（替代 STM32，模拟遥测与命令回显）
 ├─ test_e2e.py         端到端测试脚本（HTTP + SSE + 模拟设备）
-├─ run_test.sh         WSL 一键测试（本地 broker + 服务 + 模拟器 + 校验）
-├─ mosquitto_test.conf 本机测试 broker 配置（127.0.0.1:1883，匿名）
+├─ run_test.sh         本地一键测试（本地 broker + 服务 + 模拟器 + 校验）
+├─ mosquitto_test.conf 本地测试 broker 配置（127.0.0.1:1883，匿名）
 ├─ mosquitto.conf      云服务器部署示例配置
 ├─ ertcs-mqtt.service  云服务器 systemd 服务示例
 ├─ requirements.txt
@@ -97,7 +97,7 @@ linux_MQTT/
 | `ERTCS_HTTP_HOST` | `0.0.0.0` | Web 监听地址 |
 | `ERTCS_HTTP_PORT` | `5051` | Web 端口（避开 V2 的 5050） |
 
-## 本地运行（WSL Ubuntu 22.04）
+## 本地运行（Ubuntu 22.04 / WSL）
 
 ```bash
 cd linux_MQTT
@@ -112,22 +112,21 @@ python3 sim_device.py --host 127.0.0.1 --port 1883 --prefix ertcs/v3
 
 浏览器打开 `http://127.0.0.1:5051`。
 
-### 本机实测（无网络也可用 WSL 回环）
-
-本机 WSL 的 `eth0` 临时无网络，因此项目在 `test/` 过程目录里用 Windows 侧下载的 deb 包把 mosquitto 解包到
-`~/ertcs_mqtt/root`，并用离线 wheel 安装了 `paho-mqtt 2.2.0`：
+### 离线测试
 
 ```bash
-# 一键测试：broker(127.0.0.1:1883) + run.py(5051) + sim_device.py + test_e2e.py
 cd linux_MQTT
 bash run_test.sh
 ```
 
-`run_test.sh` 默认 `MOSQUITTO_BIN=$HOME/ertcs_mqtt/root/usr/sbin/mosquitto`，
-`LD_LIBRARY_PATH=$HOME/ertcs_mqtt/root/usr/lib/x86_64-linux-gnu`；
-如果系统已安装 mosquitto，可直接 `MOSQUITTO_BIN=/usr/sbin/mosquitto bash run_test.sh`。
+`run_test.sh` 会依次启动本地 Broker（127.0.0.1:1883）、`run.py`（5051）、设备模拟器与 `test_e2e.py`，结束后自动清理进程。
+脚本默认使用 `MOSQUITTO_BIN` 指定的 Broker；如果系统已安装 Mosquitto，可执行：
 
-实测输出：
+```bash
+MOSQUITTO_BIN=/usr/sbin/mosquitto bash run_test.sh
+```
+
+测试输出示例：
 
 ```text
 PASS telemetry cached (mv=3291 soil=88%)
@@ -140,7 +139,7 @@ PASS SSE state event pushed
 ALL 7 CHECKS PASSED
 ```
 
-## 云服务器部署（Ubuntu，与 V2 相同目标）
+## 云服务器部署（Ubuntu）
 
 1. 安装 Broker 并放行端口：
 
@@ -176,7 +175,7 @@ sudo systemctl status ertcs-mqtt
 journalctl -u ertcs-mqtt -f
 ```
 
-4. 固件侧 `RVMDK/V3/USER/INC/user_mqtt.h` 把 `MQTT_BROKER_HOST` 改成云服务器公网 IP（默认沿用 V2 的 `YOUR_SERVER_IP`），`MQTT_BROKER_PORT_STR` 保持 `1883`，重新编译烧录。
+4. 固件侧 `RVMDK/V3/USER/INC/user_mqtt.h` 把 `MQTT_BROKER_HOST` 改成实际云服务器地址，`MQTT_BROKER_PORT_STR` 保持 `1883`，重新编译烧录。
 5. 网页访问 `http://<服务器IP>:5051`。
 
 > 安全提示：示例配置默认 `allow_anonymous true`（与 V2 无鉴权水平一致，便于本地演示）。

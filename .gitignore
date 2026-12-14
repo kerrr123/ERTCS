@@ -10,7 +10,8 @@
 *.build_log.htm
 *.map
 *.lst
-build*.log
+*.log
+*.bak
 
 # Python
 __pycache__/
@@ -21,8 +22,15 @@ venv/
 .idea/
 .vscode/
 
-# Local workline / test artifacts
+# Local test artifacts
 test/
+
+# Local environment files
+.env
+*.env
+mosquitto_passwd
+*.pem
+*.key
 
 # OS
 Thumbs.db

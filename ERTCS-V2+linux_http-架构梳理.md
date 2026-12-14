@@ -3,7 +3,7 @@
 > 适用工程：`ERTCS/RVMDK/V2`（固件）+ `ERTCS/linux_http`（云端服务）
 > 适用硬件：STM32F103 + 标准外设库 3.5.0 + ESP-01（ESP8266）
 > 关联文档：`ERTCS/接口汇总.md`、`ERTCS/RVMDK/V2/README.md`、`ERTCS/linux_http/README.md`
-> 当前部署：`YOUR_SERVER_IP`，TCP `4999` / HTTP `5050`
+> 示例部署：`YOUR_SERVER_IP`，TCP `4999` / HTTP `5050`
 
 ---
 
@@ -30,7 +30,7 @@
 | 启动版本号 | `ERTCS-RTC-2` | `ERTCS-V2-ESP` |
 
 **V1 的痛点**：必须抱着电脑、插着 USB-TTL 才能控制，人不能离开设备。
-**V2 的目标**：让板子放到任何能上网的地方（任意联网环境），人在任何地方通过网页控制。
+**V2 的目标**：让设备部署到任意联网环境，人在任何地方都能通过网页控制。
 
 ---
 
